@@ -39,9 +39,27 @@ export default function FilmmakerAuthForm({ mode }: { mode: "login" | "signup" }
           isSignup ? { name: name.trim(), email: email.trim(), password } : { email: email.trim(), password },
         ),
       });
-      const result = (await response.json()) as { message?: string; error?: string; redirectTo?: string };
+      const responseBody = await response.text();
+      let result: { message?: string; error?: string; redirectTo?: string } | null = null;
+      if (responseBody.trim()) {
+        try {
+          const parsed: unknown = JSON.parse(responseBody);
+          if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) {
+            result = parsed as { message?: string; error?: string; redirectTo?: string };
+          }
+        } catch {
+          result = null;
+        }
+      }
+
+      const action = isSignup ? "Account creation" : "Sign-in";
       if (!response.ok) {
-        throw new Error(result.error || (isSignup ? "Your account could not be created." : "Sign-in failed."));
+        throw new Error(
+          result?.error || `${action} failed (HTTP ${response.status}). Please try again later.`,
+        );
+      }
+      if (!result) {
+        throw new Error(`${action} returned an invalid response. Please try again later.`);
       }
 
       if (isSignup) {
