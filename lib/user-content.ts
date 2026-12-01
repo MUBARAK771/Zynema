@@ -60,6 +60,22 @@ export async function getCreatorProfile(
   return profiles[0] ?? null;
 }
 
+export async function getFilmmakerProfile(
+  userId: string,
+  accessToken: string,
+): Promise<boolean> {
+  const params = new URLSearchParams({
+    select: "user_id",
+    user_id: `eq.${userId}`,
+    limit: "1",
+  });
+  const profiles = await requestSupabase<Array<{ user_id: string }>>(
+    `filmmaker_profiles?${params}`,
+    accessToken,
+  );
+  return profiles.some((profile) => profile.user_id === userId);
+}
+
 export async function searchCreatorProfiles(
   query: string,
   accessToken: string,

@@ -1,13 +1,25 @@
 import { NextResponse } from "next/server";
 import { getRequestSession, getSupabaseConfig } from "@/lib/auth";
+import { isFilmmakerSession } from "@/lib/filmmaker-auth";
 
 const maxVideoSize = 100 * 1024 * 1024;
-const videoMimeTypes = new Set(["video/mp4", "video/webm", "video/quicktime"]);
+const extensions: Record<string, string> = {
+  "video/mp4": "mp4",
+  "video/webm": "webm",
+  "video/quicktime": "mov",
+};
 
 export async function POST(request: Request) {
   const verified = await getRequestSession();
   if (!verified) {
     return NextResponse.json({ error: "Sign in before publishing a video." }, { status: 401 });
+  }
+  try {
+    if (!(await isFilmmakerSession(verified.user.id, verified.session))) {
+      return NextResponse.json({ error: "Only filmmaker accounts can publish videos." }, { status: 403 });
+    }
+  } catch {
+    return NextResponse.json({ error: "Filmmaker access could not be verified." }, { status: 502 });
   }
 
   let payload: unknown;
@@ -39,7 +51,7 @@ export async function POST(request: Request) {
   }
   if (
     !ownedPathPattern.test(objectPath) ||
-    !videoMimeTypes.has(mimeType) ||
+    extensions[mimeType] !== objectPath.split(".").pop()?.toLowerCase() ||
     typeof sizeBytes !== "number" ||
     !Number.isSafeInteger(sizeBytes) ||
     sizeBytes <= 0 ||

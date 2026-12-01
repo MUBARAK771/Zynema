@@ -1,10 +1,7 @@
 import type { Metadata } from "next";
 import { Poppins, Geist_Mono } from "next/font/google";
 import "./globals.css";
-import Header from "./components/Header";
-import Sidebar from "./components/sidebar";
-import AuthGate from "./components/AuthGate";
-import DashboardWelcome from "./components/DashboardWelcome";
+import RootShell from "./components/RootShell";
 import { getLoginUrl } from "@/lib/auth";
 
 const poppins = Poppins({
@@ -36,16 +33,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       className={`${poppins.variable} ${geistMono.variable} h-full antialiased`}
     >
      <body className="bg-[#0b0c0e] text-zinc-100 antialiased font-sans">
-       <AuthGate loginUrl={loginUrl}>
-         <div className="flex h-screen overflow-hidden">
-           <Sidebar loginUrl={loginUrl} />
-           <div className="flex min-w-0 flex-1 flex-col overflow-hidden">
-             <Header />
-             <DashboardWelcome />
-             <main className="flex-1 overflow-y-auto pb-20 scrollbar-none md:pb-0">{children}</main>
-           </div>
-          </div>
-       </AuthGate>
+       <RootShell loginUrl={loginUrl}>{children}</RootShell>
       </body>
     </html>
   );

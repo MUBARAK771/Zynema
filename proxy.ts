@@ -13,6 +13,10 @@ export async function proxy(request: NextRequest) {
   if (
     pathname.startsWith("/_next") ||
     pathname.startsWith("/api/auth") ||
+    pathname.startsWith("/api/filmmaker") ||
+    pathname.startsWith("/api/videos") ||
+    pathname === "/filmmaker/login" ||
+    pathname === "/filmmaker/signup" ||
     pathname.startsWith("/favicon.ico") ||
     /\.[A-Za-z0-9]+$/.test(pathname)
   ) {
@@ -21,20 +25,24 @@ export async function proxy(request: NextRequest) {
 
   const sessionCookie = request.cookies.get(DASHBOARD_SESSION_COOKIE)?.value;
   const session = deserializeSessionCookie(sessionCookie);
+  const filmmakerArea = pathname.startsWith("/filmmaker") || pathname === "/upload";
+  const signInUrl = filmmakerArea
+    ? new URL("/filmmaker/login", origin)
+    : new URL(getLoginUrl());
+  signInUrl.searchParams.set(
+    "next",
+    filmmakerArea ? `${pathname}${search}` : `${origin}${pathname}${search}`,
+  );
 
   if (!session) {
-    const loginUrl = new URL(getLoginUrl());
-    loginUrl.searchParams.set("next", `${origin}${pathname}${search}`);
-    const response = NextResponse.redirect(loginUrl);
+    const response = NextResponse.redirect(signInUrl);
     response.cookies.delete(DASHBOARD_SESSION_COOKIE);
     return response;
   }
 
   const verified = await verifyDashboardSession(session);
   if (!verified) {
-    const loginUrl = new URL(getLoginUrl());
-    loginUrl.searchParams.set("next", `${origin}${pathname}${search}`);
-    const response = NextResponse.redirect(loginUrl);
+    const response = NextResponse.redirect(signInUrl);
     response.cookies.delete(DASHBOARD_SESSION_COOKIE);
     return response;
   }
@@ -54,6 +62,6 @@ export async function proxy(request: NextRequest) {
 
 export const config = {
   matcher: [
-    "/((?!api/auth|api/watchlist|_next/static|_next/image|favicon.ico|.*\\.(?:svg|png|jpg|jpeg|gif|webp|ico|js|css)$).*)",
+    "/((?!api/auth|api/watchlist|api/filmmaker|api/videos|_next/static|_next/image|favicon.ico|.*\\.(?:svg|png|jpg|jpeg|gif|webp|ico|js|css)$).*)",
   ],
 };

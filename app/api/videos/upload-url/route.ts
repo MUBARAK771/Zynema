@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { getRequestSession, getSupabaseConfig } from "@/lib/auth";
+import { isFilmmakerSession } from "@/lib/filmmaker-auth";
 
 const maxVideoSize = 100 * 1024 * 1024;
 const extensions: Record<string, string> = {
@@ -12,6 +13,13 @@ export async function POST(request: Request) {
   const verified = await getRequestSession();
   if (!verified) {
     return NextResponse.json({ error: "Sign in before uploading a video." }, { status: 401 });
+  }
+  try {
+    if (!(await isFilmmakerSession(verified.user.id, verified.session))) {
+      return NextResponse.json({ error: "Only filmmaker accounts can upload videos." }, { status: 403 });
+    }
+  } catch {
+    return NextResponse.json({ error: "Filmmaker access could not be verified." }, { status: 502 });
   }
 
   let payload: unknown;

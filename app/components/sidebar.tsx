@@ -10,7 +10,7 @@ import {
   Settings,
   HelpCircle,
   LogOut,
-  Upload,
+  Clapperboard,
 } from "lucide-react";
 
 const nav = [
@@ -18,7 +18,6 @@ const nav = [
   { href: "/discover", label: "Discover", icon: Compass },
   { href: "/schedule", label: "TV Schedule", icon: CalendarDays },
   { href: "/my-list", label: "My List", icon: Bookmark },
-  { href: "/upload", label: "Upload", icon: Upload },
 ];
 const mobileNav = [
   ...nav,
@@ -79,6 +78,13 @@ export default function Sidebar({ loginUrl }: { loginUrl: string }) {
 
         <div className="space-y-1 border-t border-[#242529] pt-6">
           <Link
+            href="/filmmaker/login"
+            className="flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm text-zinc-400 hover:bg-base-panel hover:text-white"
+          >
+            <Clapperboard size={18} />
+            Filmmaker Studio
+          </Link>
+          <Link
             href="/settings"
             aria-current={pathname === "/settings" ? "page" : undefined}
             className={`flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm ${
@@ -111,7 +117,7 @@ export default function Sidebar({ loginUrl }: { loginUrl: string }) {
 
       <nav
         aria-label="Mobile navigation"
-        className="mobile-bottom-nav fixed inset-x-0 bottom-0 z-40 grid grid-cols-6 border-t border-[#2b2d31] bg-[#15171a]/95 shadow-[0_-8px_24px_rgba(0,0,0,0.3)] backdrop-blur md:hidden"
+        className="mobile-bottom-nav fixed inset-x-0 bottom-0 z-40 grid grid-cols-5 border-t border-[#2b2d31] bg-[#15171a]/95 shadow-[0_-8px_24px_rgba(0,0,0,0.3)] backdrop-blur md:hidden"
       >
         {mobileNav.map(({ href, label, icon: Icon }) => {
           const active = href === "/" ? pathname === "/" : pathname === href;

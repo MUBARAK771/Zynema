@@ -56,6 +56,14 @@ export function getSupabaseConfig() {
   };
 }
 
+export function getSupabaseAdminConfig() {
+  const { url } = getSupabaseConfig();
+  return {
+    url,
+    serviceRoleKey: requireEnv("SUPABASE_SERVICE_ROLE_KEY", process.env.SUPABASE_SERVICE_ROLE_KEY),
+  };
+}
+
 export function serializeSessionCookie(session: DashboardSession): string {
   return encodeURIComponent(JSON.stringify(session));
 }

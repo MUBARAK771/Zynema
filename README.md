@@ -34,15 +34,19 @@ Movies and TV shows can be added to My List from their detail pages. Items are s
 
 ## Supabase dashboard authentication
 
-Set `NEXT_SUPABASE_URL`, `NEXT_SUPABASE_ANON_KEY`, and the server-only `LOGIN_URL` in the dashboard deployment. Set `LOGIN_URL` to the login page URL, for example `https://zynema-app.online/login.html`; the handoff validates the URL's origin. Existing deployments using `NEXT_PUBLIC_LOGIN_URL` are supported as a fallback, but prefer `LOGIN_URL`. Use the Supabase anon/publishable key, never a service-role key.
+Set `NEXT_SUPABASE_URL`, `NEXT_SUPABASE_ANON_KEY`, and the server-only `LOGIN_URL` in the dashboard deployment. Set `LOGIN_URL` to the login page URL, for example `https://zynema-app.online/login.html`; the handoff validates the URL's origin. Existing deployments using `NEXT_PUBLIC_LOGIN_URL` are supported as a fallback, but prefer `LOGIN_URL`. Use the anon/publishable key for regular requests. The server-only service-role key is used only for the filmmaker signup provisioning described below.
 
 After login, the HTML app submits a top-level HTTPS form POST to `https://zynema-snowy.vercel.app/api/auth/handoff`. The dashboard validates the submitted Supabase access token with Supabase Auth, compares the returned user ID, then sets a Secure, HttpOnly cookie on the dashboard origin and redirects to a safe dashboard path. The access and refresh tokens are in the POST body, never in a URL. The dashboard refreshes the session server-side and saves rotated tokens back to the cookie.
 
 The HTML app should submit `access_token`, `refresh_token`, `expires_at`, `user_id`, and a same-origin dashboard path in that form. Its browser request must include the login site's `Origin` header; the dashboard rejects other origins. The login page and the dashboard must both be served over HTTPS in production.
 
-## Creator uploads and search
+## Filmmaker accounts and video uploads
 
-Apply `supabase/migrations/20261126120000_create_creator_content.sql` in the Supabase SQL Editor to create the opt-in creator directory, public video metadata, upload bucket, and row-level access policies. Users can upload MP4, WebM, or QuickTime files up to 100 MB from **Upload**. Video files are sent directly to Supabase Storage with a short-lived signed upload URL; the application server does not proxy the video bytes. Uploaded videos are public. Users only appear in creator search after enabling **Show my creator profile in search** in Settings. Email addresses are not included in public profile results.
+Apply `supabase/migrations/20261126120000_create_creator_content.sql` first, then `supabase/migrations/20261201090000_filmmaker_accounts.sql`. The second migration makes video uploads available only to accounts registered through the filmmaker signup flow, enforced by the API and Supabase row-level policies. Existing viewer accounts cannot upload, and the viewer navigation no longer shows an upload link.
+
+Filmmakers use `/filmmaker/signup` and `/filmmaker/login` and get a separate dashboard at `/filmmaker/dashboard`. Signup creates an email-confirmed Supabase Auth account; add `https://<your-dashboard-domain>/filmmaker/login?confirmed=1` to Supabase **Authentication → URL Configuration → Redirect URLs**. Set `SUPABASE_SERVICE_ROLE_KEY` as a server-only Vercel environment variable so signup can assign filmmaker access. Never expose it with a `NEXT_PUBLIC_` prefix or use it in browser code. It is separate from the anon/publishable key used for normal authenticated requests.
+
+Filmmakers can upload MP4, WebM, or QuickTime files up to 100 MB from their studio. Files are sent directly to the public Supabase Storage bucket using a signed upload URL. Users can opt in to appear in creator search from viewer-site Settings; email addresses are never included in search results.
 
 The watchlist API uses the user's verified access token and never a service-role key. `watchlist_items` policies require `auth.uid() = user_id` for reads and writes, so a client-supplied user ID cannot access another user's items.
 

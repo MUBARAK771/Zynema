@@ -2,13 +2,11 @@
 
 import { useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
-import { useDashboardUser } from "@/app/components/AuthGate";
 
 const maxVideoSize = 100 * 1024 * 1024;
 const acceptedMimeTypes = new Set(["video/mp4", "video/webm", "video/quicktime"]);
 
 export default function UploadVideoForm() {
-  const user = useDashboardUser();
   const router = useRouter();
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
@@ -30,23 +28,8 @@ export default function UploadVideoForm() {
       setError("Video files must be smaller than 100 MB.");
       return;
     }
-    if (!user?.id) {
-      setError("Your account could not be verified. Please sign in again.");
-      return;
-    }
-
     setBusy(true);
     try {
-      setStatus("Preparing your creator profile…");
-      const profileResponse = await fetch("/api/auth/profile", {
-        cache: "no-store",
-        credentials: "same-origin",
-      });
-      const profileResult = (await profileResponse.json()) as { error?: string };
-      if (!profileResponse.ok) {
-        throw new Error(profileResult.error || "Your creator profile could not be prepared.");
-      }
-
       setStatus("Preparing secure upload…");
       const uploadUrlResponse = await fetch("/api/videos/upload-url", {
         method: "POST",
@@ -94,7 +77,7 @@ export default function UploadVideoForm() {
         throw new Error(publishResult.error || "Your video could not be published.");
       }
 
-      router.push(`/creators/${user.id}`);
+      router.push("/filmmaker/dashboard");
       router.refresh();
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : "The video could not be uploaded.");

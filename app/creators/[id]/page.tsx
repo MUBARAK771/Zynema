@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { Clapperboard, Upload, UserRound } from "lucide-react";
 import { getRequestSession } from "@/lib/auth";
 import { getCreatorProfile, getCreatorVideos, getPublicVideoUrl } from "@/lib/user-content";
+import { isFilmmakerSession } from "@/lib/filmmaker-auth";
 
 const uuidPattern = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -16,7 +17,8 @@ export default async function CreatorPage({ params }: { params: Promise<{ id: st
   const profile = await getCreatorProfile(id, session.session.access_token);
   if (!profile) notFound();
   const videos = await getCreatorVideos(id, session.session.access_token);
-  const isOwner = id === session.user.id;
+  const isOwner = id === session.user.id &&
+    await isFilmmakerSession(session.user.id, session.session);
 
   return (
     <main className="mx-auto min-h-full max-w-6xl p-4 pb-10 text-zinc-100 sm:p-6">
@@ -32,7 +34,7 @@ export default async function CreatorPage({ params }: { params: Promise<{ id: st
         </div>
         {isOwner ? (
           <Link
-            href="/upload"
+            href="/filmmaker/upload"
             className="inline-flex items-center gap-2 rounded-lg bg-[#f04427] px-4 py-2.5 text-sm font-semibold text-white hover:bg-[#ff6040]"
           >
             <Upload size={16} />
@@ -74,7 +76,7 @@ export default async function CreatorPage({ params }: { params: Promise<{ id: st
           <div className="rounded-xl border border-dashed border-[#34363a] p-8 text-center">
             <p className="text-sm text-zinc-400">No videos published yet.</p>
             {isOwner ? (
-              <Link href="/upload" className="mt-4 inline-flex text-sm font-semibold text-[#ff765c] hover:text-white">
+              <Link href="/filmmaker/upload" className="mt-4 inline-flex text-sm font-semibold text-[#ff765c] hover:text-white">
                 Upload your first video
               </Link>
             ) : null}

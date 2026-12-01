@@ -183,8 +183,7 @@ export default function SettingsClient({ loginUrl }: { loginUrl: string }) {
             <span>
               <span className="block font-medium text-white">Show my creator profile in search</span>
               <span className="mt-1 block text-xs leading-5 text-zinc-500">
-                If enabled, your display name and published videos can be found by other signed-in users.
-                Your email address is never shown.
+                If enabled, other signed-in users can find your display name. Your email address is never shown.
               </span>
             </span>
           </label>
@@ -257,6 +256,19 @@ export default function SettingsClient({ loginUrl }: { loginUrl: string }) {
         <p className="mt-1 text-sm text-zinc-400">
           Dark theme is currently the supported dashboard appearance.
         </p>
+      </section>
+
+      <section className="mt-5 rounded-2xl border border-[#242529] bg-base-panel p-4 sm:p-6">
+        <h2 className="font-semibold text-white">For filmmakers</h2>
+        <p className="mt-1 text-sm text-zinc-400">
+          Filmmaker accounts have a separate studio for publishing and managing videos.
+        </p>
+        <a
+          href="/filmmaker/login"
+          className="mt-4 inline-flex rounded-lg border border-[#34363a] px-4 py-2 text-sm font-medium text-zinc-200 hover:border-[#ff765c] hover:text-white"
+        >
+          Open Filmmaker Studio
+        </a>
       </section>
     </section>
   );
