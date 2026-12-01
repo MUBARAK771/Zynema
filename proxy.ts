@@ -15,6 +15,7 @@ export async function proxy(request: NextRequest) {
     pathname.startsWith("/api/auth") ||
     pathname.startsWith("/api/filmmaker") ||
     pathname.startsWith("/api/videos") ||
+    pathname === "/filmmaker/access" ||
     pathname === "/filmmaker/login" ||
     pathname === "/filmmaker/signup" ||
     pathname.startsWith("/favicon.ico") ||
@@ -27,7 +28,7 @@ export async function proxy(request: NextRequest) {
   const session = deserializeSessionCookie(sessionCookie);
   const filmmakerArea = pathname.startsWith("/filmmaker") || pathname === "/upload";
   const signInUrl = filmmakerArea
-    ? new URL("/filmmaker/login", origin)
+    ? new URL("/filmmaker/access", origin)
     : new URL(getLoginUrl());
   signInUrl.searchParams.set(
     "next",

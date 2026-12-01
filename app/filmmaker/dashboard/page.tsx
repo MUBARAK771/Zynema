@@ -6,7 +6,7 @@ import { getFilmmakerProfile, getCreatorVideos, getPublicVideoUrl } from "@/lib/
 
 export default async function FilmmakerDashboardPage() {
   const session = await getRequestSession();
-  if (!session) redirect("/filmmaker/login");
+  if (!session) redirect("/filmmaker/access");
   if (!(await getFilmmakerProfile(session.user.id, session.session.access_token))) {
     redirect("/filmmaker/login?account=regular");
   }

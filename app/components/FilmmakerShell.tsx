@@ -11,7 +11,10 @@ const navigation = [
 
 export default function FilmmakerShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
-  const isAuthPage = pathname === "/filmmaker/login" || pathname === "/filmmaker/signup";
+  const isAuthPage =
+    pathname === "/filmmaker/access" ||
+    pathname === "/filmmaker/login" ||
+    pathname === "/filmmaker/signup";
 
   if (isAuthPage) return children;
 
