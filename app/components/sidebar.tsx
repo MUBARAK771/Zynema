@@ -78,7 +78,7 @@ export default function Sidebar({ loginUrl }: { loginUrl: string }) {
 
         <div className="space-y-1 border-t border-[#242529] pt-6">
           <Link
-            href="/filmmaker/acesss"
+            href="/filmmaker/login"
             className="flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm text-zinc-400 hover:bg-base-panel hover:text-white"
           >
             <Clapperboard size={18} />
