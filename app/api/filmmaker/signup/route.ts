@@ -118,7 +118,7 @@ export async function POST(request: Request) {
   };
   try {
     signup = (await signupResponse.json()) as typeof signup;
-  } catch (error) {
+  } catch (error) {                                                                                                                              
     console.error("Supabase returned an invalid filmmaker signup response.", error);
     return NextResponse.json(
       { error: "The account service returned an invalid response. Please try again later." },
