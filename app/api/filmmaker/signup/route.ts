@@ -57,8 +57,16 @@ export async function POST(request: Request) {
     ({ serviceRoleKey } = getSupabaseAdminConfig());
   } catch (error) {
     console.error("Filmmaker signup configuration is unavailable.", error);
+    const missingVariable =
+      error instanceof Error
+        ? /^Missing required environment variable: ([A-Z0-9_]+)$/.exec(error.message)?.[1]
+        : undefined;
     return NextResponse.json(
-      { error: "Account creation is temporarily unavailable. Please try again later." },
+      {
+        error: missingVariable
+          ? `Signup is misconfigured: add ${missingVariable} as a server environment variable and redeploy.`
+          : "Account creation is temporarily unavailable. Please try again later.",
+      },
       { status: 500 },
     );
   }
@@ -72,7 +80,7 @@ export async function POST(request: Request) {
   try {
     signupResponse = await fetch(signupUrl, {
       method: "POST",
-      headers: {
+      headers: {          
         apikey: anonKey,
         "Content-Type": "application/json",
       },
@@ -95,7 +103,7 @@ export async function POST(request: Request) {
     const details = (await signupResponse.json().catch(() => ({}))) as {
       msg?: string;
       message?: string;
-    };
+    };                                                 
     return NextResponse.json(
       { error: details.msg || details.message || "Your account could not be created." },
       { status: signupResponse.status === 422 ? 409 : 400 },

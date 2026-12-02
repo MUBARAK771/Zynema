@@ -16,7 +16,7 @@ function MoviePoster({ movie, featured = false }: { movie: Movie; featured?: boo
           <span className="absolute right-2 top-2 inline-flex items-center gap-1 rounded bg-black/75 px-2 py-1 text-[10px] font-bold text-white">
             <Star size={10} className="fill-[#f8c34a] text-[#f8c34a]" />{movie.rating.toFixed(1)}
           </span>
-          {featured ? (                                                   
+          {featured ? (                                             
             <div className="absolute inset-x-0 bottom-0 p-4 sm:p-6">
               <span className="inline-flex items-center gap-1.5 text-[10px] font-semibold uppercase text-[#ff765c]"><Flame size={12} /> Featured movie</span>
               <h2 className="mt-2 max-w-2xl text-2xl font-extrabold leading-tight text-white sm:text-4xl">{movie.title}</h2>

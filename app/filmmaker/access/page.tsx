@@ -1,43 +1,95 @@
 import Link from "next/link";
-import { Clapperboard } from "lucide-react";
+import { ArrowRight, ArrowUpRight, Clapperboard, CircleDot, Clock3 } from "lucide-react";
+
+const benefits = [
+  { icon: ArrowUpRight, label: "Upload and share your films" },
+  { icon: CircleDot, label: "Reach viewers who love new stories" },
+  { icon: Clock3, label: "Build your filmmaker presence" },
+];
 
 export default function FilmmakerAccessPage() {
   return (
-    <main className="flex min-h-screen items-center justify-center bg-[#0b0c0e] px-4 py-10 text-zinc-100">
-      <section className="w-full max-w-md rounded-2xl border border-[#292b30] bg-[#15171a] p-6 shadow-2xl sm:p-8">
-        <div className="mb-7 inline-flex items-center gap-3">
-          <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#ff3d00]/15 text-[#ff765c]">
-            <Clapperboard size={23} />
-          </span>
-          <span>
-            <span className="block font-bold text-white">Zynema</span>
-            <span className="block text-xs text-zinc-500">Filmmaker Studio</span>
+    <main className="min-h-svh bg-[#070707] p-3 text-white sm:p-5">
+      <section className="relative isolate mx-auto flex min-h-[calc(100svh-1.5rem)] max-w-[1440px] overflow-hidden rounded-[26px] border border-white/10 bg-[#090909] sm:min-h-[calc(100svh-2.5rem)]">
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0"
+          style={{
+            background:
+              "radial-gradient(ellipse at 76% 50%, rgba(255, 87, 34, 0.13), transparent 36%), linear-gradient(115deg, transparent 48%, rgba(255,255,255,0.015) 100%)",
+          }}
+        />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute right-[7%] top-1/2 hidden aspect-square w-[min(42vw,540px)] -translate-y-1/2 items-center justify-center md:flex"
+        >
+          <div className="absolute inset-0 rounded-full border border-orange-500/10" />
+          <div className="absolute inset-[8%] rounded-full border border-white/[0.07]" />
+          <div className="absolute inset-[16%] rounded-full border border-white/[0.06]" />
+          <span className="select-none text-[min(30vw,390px)] font-black italic leading-none text-white/[0.025]">
+            Z
           </span>
         </div>
 
-        <h1 className="text-2xl font-bold text-white">Welcome to Filmmaker Studio</h1>
-        <p className="mt-2 text-sm leading-6 text-zinc-400">
-          Sign in to manage your films, or create an account to get started.
-        </p>
+        <div className="relative z-10 flex w-full flex-col justify-center px-6 py-12 sm:px-12 lg:px-[10%]">
+          <div className="mb-12 inline-flex items-center gap-3">
+            <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#ff5722] text-black shadow-[0_0_28px_rgba(255,87,34,0.24)]">
+              <Clapperboard size={21} />
+            </span>
+            <span>
+              <span className="block text-lg font-bold tracking-tight">Zynema</span>
+              <span className="block text-xs text-zinc-500">Filmmaker Studio</span>
+            </span>
+          </div>
 
-        <div className="mt-6 grid gap-3">
-          <Link
-            href="/filmmaker/login"
-            className="rounded-lg bg-[#f04427] px-5 py-3 text-center text-sm font-semibold text-white hover:bg-[#ff6040]"
-          >
-            Sign in
-          </Link>
-          <Link
-            href="/filmmaker/signup"
-            className="rounded-lg border border-[#34363a] px-5 py-3 text-center text-sm font-semibold text-zinc-200 hover:bg-white/5"
-          >
-            Create filmmaker account
-          </Link>
+          <div className="max-w-[620px]">
+            <p className="text-xs font-bold uppercase tracking-[0.22em] text-[#ff7043]">
+              A home for independent film
+            </p>
+            <h1 className="mt-4 max-w-[590px] text-4xl font-semibold leading-[1.08] tracking-[-0.045em] sm:text-5xl lg:text-6xl">
+              Your films deserve a screen.
+            </h1>
+            <p className="mt-5 max-w-[510px] text-base leading-7 text-zinc-400 sm:text-lg">
+              Upload your films, reach audiences, and grow as a filmmaker. Create a free filmmaker account to get started.
+            </p>
+
+            <ul className="mt-7 space-y-3">
+              {benefits.map(({ icon: Icon, label }) => (
+                <li key={label} className="flex items-center gap-3 text-sm text-zinc-200 sm:text-base">
+                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-orange-500/20 bg-orange-500/[0.07] text-[#ff7043]">
+                    <Icon size={16} />
+                  </span>
+                  {label}
+                </li>
+              ))}
+            </ul>
+
+            <div className="mt-8 max-w-[540px]">
+              <Link
+                href="/filmmaker/signup"
+                className="group flex min-h-[52px] items-center justify-center gap-3 rounded-xl bg-[#ff5722] px-5 py-3 text-center text-sm font-bold text-black transition hover:bg-[#ff7043] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orange-300 sm:text-base"
+              >
+                Create filmmaker account
+                <ArrowRight size={18} className="transition-transform group-hover:translate-x-1" />
+              </Link>
+              <p className="mt-4 text-center text-sm text-zinc-400">
+                Already have an account?{" "}
+                <Link
+                  href="/filmmaker/login"
+                  className="font-semibold text-[#ff7043] underline-offset-4 hover:underline"
+                >
+                  Sign in
+                </Link>
+              </p>
+            </div>
+          </div>
+
+          <div aria-hidden="true" className="mt-9 flex items-center justify-center gap-2 sm:justify-start sm:pl-2">
+            <span className="h-1.5 w-6 rounded-full bg-[#ff5722]" />
+            <span className="h-1.5 w-1.5 rounded-full bg-zinc-700" />
+            <span className="h-1.5 w-1.5 rounded-full bg-zinc-700" />
+          </div>
         </div>
-
-        <Link href="/" className="mt-6 block text-center text-xs text-zinc-500 hover:text-zinc-300">
-          Return to the viewer site
-        </Link>
       </section>
     </main>
   );
