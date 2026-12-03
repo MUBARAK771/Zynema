@@ -5,6 +5,74 @@ import { hasSameOrigin } from "@/lib/filmmaker-auth";
 const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const userIdPattern = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
+function getSignupErrorDetails(payload: unknown): { code?: string; message?: string } {
+  if (!payload || typeof payload !== "object" || Array.isArray(payload)) {
+    return {};
+  }
+
+  const body = payload as Record<string, unknown>;
+  const code = [body.error_code, body.code]
+    .find((value): value is string => typeof value === "string" && value.trim().length > 0)
+    ?.trim();
+  const message = [body.msg, body.message, body.error_description]
+    .find((value): value is string => typeof value === "string" && value.trim().length > 0)
+    ?.trim();
+
+  return { code, message };
+}
+
+function getSignupErrorMessage(
+  status: number,
+  code: string | undefined,
+  message: string | undefined,
+): string {
+  const normalizedCode = code?.toLowerCase();
+
+  if (
+    normalizedCode &&
+    ["email_exists", "user_already_exists", "user_already_registered"].includes(normalizedCode)
+  ) {
+    return "An account may already exist for this email. Try signing in instead.";
+  }
+  if (
+    normalizedCode &&
+    ["weak_password", "password_too_short", "password_too_weak"].includes(normalizedCode)
+  ) {
+    return "Choose a stronger password and try again.";
+  }
+  if (
+    status === 429 ||
+    normalizedCode === "over_email_send_rate_limit" ||
+    normalizedCode === "email_rate_limit_exceeded"
+  ) {
+    return "Too many signup attempts. Please wait a few minutes and try again.";
+  }
+  if (normalizedCode === "signup_disabled") {
+    return "New filmmaker signups are currently unavailable. Please contact support.";
+  }
+  if (status >= 500) {
+    return "The account service is temporarily unavailable. Please try again later.";
+  }
+  if (message) {
+    return message;
+  }
+
+  return `Signup was rejected by the account service (HTTP ${status}). Please check the signup settings and try again.`;
+}
+
+function getSignupErrorStatus(status: number): number {
+  if (status === 422 || status === 409) {
+    return 409;
+  }
+  if (status === 429) {
+    return 429;
+  }
+  if (status >= 400 && status < 500 && status !== 401 && status !== 403 && status !== 404) {
+    return status;
+  }
+  return 502;
+}
+
 async function removeAuthUser(userId: string, url: string, serviceRoleKey: string) {
   try {
     const response = await fetch(`${url.replace(/\/$/, "")}/auth/v1/admin/users/${userId}`, {
@@ -100,13 +168,27 @@ export async function POST(request: Request) {
   }
 
   if (!signupResponse.ok) {
-    const details = (await signupResponse.json().catch(() => ({}))) as {
-      msg?: string;
-      message?: string;
-    };                                                 
+    let payload: unknown;
+    try {
+      payload = await signupResponse.json();
+    } catch (error) {
+      console.error(`Supabase signup returned a non-JSON error (${signupResponse.status}).`, error);
+    }
+
+    const details = getSignupErrorDetails(payload);
+    if (!details.message && !details.code) {
+      console.error(`Supabase signup failed without a readable error (${signupResponse.status}).`);
+    } else {
+      console.error("Supabase signup was rejected.", {
+        status: signupResponse.status,
+        code: details.code,
+      });
+    }
     return NextResponse.json(
-      { error: details.msg || details.message || "Your account could not be created." },
-      { status: signupResponse.status === 422 ? 409 : 400 },
+      {
+        error: getSignupErrorMessage(signupResponse.status, details.code, details.message),
+      },
+      { status: getSignupErrorStatus(signupResponse.status) },
     );
   }
 
