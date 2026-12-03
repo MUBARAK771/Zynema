@@ -193,6 +193,8 @@ export async function POST(request: Request) {
   }
 
   let signup: {
+    id?: string;
+    identities?: unknown[];
     user?: {
       id?: string;
       identities?: unknown[];
@@ -207,14 +209,18 @@ export async function POST(request: Request) {
       { status: 502 },
     );
   }
-  const userId = signup.user?.id;
+  const createdUser = signup.user ?? signup;
+  const userId = createdUser.id;
 
   if (!userId || !userIdPattern.test(userId)) {
     console.error("Supabase returned an invalid user after filmmaker signup.");
-    return NextResponse.json({ error: "Your account could not be created." }, { status: 502 });
+    return NextResponse.json(
+      { error: "The account service returned an invalid user. Please try again later." },
+      { status: 502 },
+    );
   }
 
-  if (!Array.isArray(signup.user?.identities) || signup.user.identities.length === 0) {
+  if (!Array.isArray(createdUser.identities) || createdUser.identities.length === 0) {
     return NextResponse.json(
       { message: "If this email can be registered, check your inbox to confirm your account." },
       { status: 202 },
