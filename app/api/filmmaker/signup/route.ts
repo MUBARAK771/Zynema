@@ -221,8 +221,46 @@ export async function POST(request: Request) {
   }
 
   if (!Array.isArray(createdUser.identities) || createdUser.identities.length === 0) {
+    const resendUrl = new URL(`${baseUrl}/auth/v1/resend`);
+    resendUrl.searchParams.set("redirect_to", emailRedirectTo);
+
+    let resendResponse: Response;
+    try {
+      resendResponse = await fetch(resendUrl, {
+        method: "POST",
+        headers: {
+          apikey: anonKey,
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({ type: "signup", email }),
+        cache: "no-store",
+      });
+    } catch (error) {
+      console.error("Filmmaker confirmation resend request failed.", error);
+      return NextResponse.json(
+        { error: "We couldn't request a confirmation email. Please try again later." },
+        { status: 502 },
+      );
+    }
+
+    if (!resendResponse.ok) {
+      console.error(`Filmmaker confirmation resend was rejected (${resendResponse.status}).`);
+      return NextResponse.json(
+        {
+          error:
+            resendResponse.status === 429
+              ? "Too many confirmation requests. Please wait a few minutes and try again."
+              : "We couldn't request a confirmation email. Check your email address and try again.",
+        },
+        { status: resendResponse.status === 429 ? 429 : 502 },
+      );
+    }
+
     return NextResponse.json(
-      { message: "If this email can be registered, check your inbox to confirm your account." },
+      {
+        message:
+          "If this account still needs confirmation, a new email has been requested. Check your inbox and spam folder. If no email arrives, try signing in or contact support.",
+      },
       { status: 202 },
     );
   }
