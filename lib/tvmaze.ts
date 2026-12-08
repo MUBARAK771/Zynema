@@ -25,6 +25,7 @@ type TVMazeResult = TVMazeShowData | { show: TVMazeShowData };
 
 type TmdbVideoResult = {
   key: string;
+  name: string;
   site: string;
   type?: string;
   official?: boolean;
@@ -41,15 +42,18 @@ type TmdbSearchResult = {
 
 const fallbackPageSize = 8;
 
-async function getTmdbTrailerUrl(title: string, year?: string): Promise<string | undefined> {
-  const apiKey = process.env.TMDB_API_KEY;
+async function findTmdbTrailer(
+  title: string,
+  year?: string,
+  mediaType?: "movie" | "tv",
+): Promise<{ key: string; name: string } | undefined> {
+  const accessToken = process.env.TMDB_API_READ_ACCESS_TOKEN?.trim();
+  const apiKey = process.env.TMDB_API_KEY?.trim();
+  if (!accessToken && !apiKey) return undefined;
 
-  if (!apiKey) {
-    return undefined;
-  }
-
+  const headers = accessToken ? { Authorization: `Bearer ${accessToken}` } : undefined;
   const searchUrl = new URL("https://api.themoviedb.org/3/search/multi");
-  searchUrl.searchParams.set("api_key", apiKey);
+  if (apiKey && !accessToken) searchUrl.searchParams.set("api_key", apiKey);
   searchUrl.searchParams.set("query", title);
   searchUrl.searchParams.set("language", "en-US");
 
@@ -61,6 +65,7 @@ async function getTmdbTrailerUrl(title: string, year?: string): Promise<string |
 
   try {
     searchResponse = await fetch(searchUrl, {
+      headers,
       next: { revalidate: 86400 },
     });
   } catch {
@@ -72,22 +77,23 @@ async function getTmdbTrailerUrl(title: string, year?: string): Promise<string |
   }
 
   const searchData = (await searchResponse.json()) as { results?: TmdbSearchResult[] };
-  const bestMatch =
-    searchData.results?.find((result) => result.media_type === "movie" || result.media_type === "tv") ??
-    searchData.results?.[0];
+  const bestMatch = searchData.results?.find((result) =>
+    mediaType ? result.media_type === mediaType : result.media_type === "movie" || result.media_type === "tv",
+  );
 
   if (!bestMatch?.id || !bestMatch.media_type) {
     return undefined;
   }
 
   const videosUrl = new URL(`https://api.themoviedb.org/3/${bestMatch.media_type}/${bestMatch.id}/videos`);
-  videosUrl.searchParams.set("api_key", apiKey);
+  if (apiKey && !accessToken) videosUrl.searchParams.set("api_key", apiKey);
   videosUrl.searchParams.set("language", "en-US");
 
   let videosResponse: Response;
 
   try {
     videosResponse = await fetch(videosUrl, {
+      headers,
       next: { revalidate: 86400 },
     });
   } catch {
@@ -111,7 +117,18 @@ async function getTmdbTrailerUrl(title: string, year?: string): Promise<string |
     return undefined;
   }
 
-  return `https://www.youtube.com/embed/${trailer.key}?autoplay=1&mute=1&loop=1&playlist=${trailer.key}&controls=0&showinfo=0&rel=0`;
+  return { key: trailer.key, name: trailer.name };
+}
+
+async function getTmdbTrailerUrl(title: string, year?: string): Promise<string | undefined> {
+  const trailer = await findTmdbTrailer(title, year);
+  return trailer
+    ? `https://www.youtube.com/embed/${trailer.key}?autoplay=1&mute=1&loop=1&playlist=${trailer.key}&controls=0&showinfo=0&rel=0`
+    : undefined;
+}
+
+export function getShowTrailer(title: string, year?: string) {
+  return findTmdbTrailer(title, year, "tv");
 }
 
 export async function getShows(page = 1): Promise<{ shows: Show[]; totalPages: number }> {

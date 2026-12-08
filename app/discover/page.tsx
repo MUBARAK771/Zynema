@@ -1,4 +1,5 @@
-import { ArrowUpDown, LayoutGrid, List } from "lucide-react";
+import Link from "next/link";
+import { ArrowRight, ArrowUpDown, LayoutGrid, List } from "lucide-react";
 import Filters, { ActiveFilterPills } from "../components/Filter";
 import { getMovies, getRegionalMovies, type Movie } from "@/lib/tmdb";
 import ShowCard from "../components/ShowCard";
@@ -30,18 +31,27 @@ export default async function DiscoverPage({
     ...(country ? { country } : {}),
     ...(originalLanguage ? { originalLanguage } : {}),
   };
+  const movieRequest = country
+    ? getRegionalMovies(country, page, language, originalLanguage)
+    : getMovies(page, language);
+  const nollywoodRequest = country ? Promise.resolve(undefined) : getRegionalMovies("NG", 1, language);
+  const [movieResult, nollywoodResult] = await Promise.allSettled([movieRequest, nollywoodRequest]);
   let movies: Movie[] = [];
   let totalPages = 1;
   let loadError: string | null = null;
-
-  try {
-    const result = country
-      ? await getRegionalMovies(country, page, language, originalLanguage)
-      : await getMovies(page, language);
-    movies = result.movies;
-    totalPages = result.totalPages;
-  } catch (error) {
-    loadError = error instanceof Error ? error.message : "Unable to load movies";
+  let nollywoodMovies: Movie[] = [];
+  let nollywoodError = false;
+  if (movieResult.status === "fulfilled") {
+    movies = movieResult.value.movies;
+    totalPages = movieResult.value.totalPages;
+  } else {
+    loadError = movieResult.reason instanceof Error ? movieResult.reason.message : "Unable to load movies";
+  }
+  if (nollywoodResult.status === "fulfilled") {
+    nollywoodMovies = nollywoodResult.value?.movies ?? [];
+  } else {
+    nollywoodError = true;
+    console.error("Nollywood movies could not be loaded on Discover.", nollywoodResult.reason);
   }
 
   return (
@@ -79,6 +89,39 @@ export default async function DiscoverPage({
         <div className="mt-5">
           <ActiveFilterPills />
         </div>
+
+        {!country ? (
+          <section className="mb-9" aria-labelledby="nollywood-movies-title">
+            <div className="mb-4 flex items-end justify-between border-b border-[#25262a] pb-3">
+              <h2 id="nollywood-movies-title" className="text-lg font-bold sm:text-xl">
+                Nollywood movies
+              </h2>
+              <Link
+                href="/discover?country=NG"
+                className="inline-flex items-center gap-1 text-xs text-zinc-400 hover:text-white"
+              >
+                Browse all <ArrowRight size={13} />
+              </Link>
+            </div>
+            {nollywoodError ? (
+              <p className="rounded-lg border border-[#242529] bg-base-card p-4 text-sm text-zinc-400">
+                Nollywood movies are temporarily unavailable. Try again shortly.
+              </p>
+            ) : nollywoodMovies.length > 0 ? (
+              <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4 2xl:grid-cols-5">
+                {nollywoodMovies.slice(0, 10).map((movie) => (
+                  <ShowCard key={movie.id} show={movie} />
+                ))}
+              </div>
+            ) : (
+              <p className="text-sm text-zinc-500">No Nollywood movies are available right now.</p>
+            )}
+          </section>
+        ) : null}
+
+        {!country ? (
+          <h2 className="mb-4 text-lg font-bold sm:text-xl">Other popular movies</h2>
+        ) : null}
 
         {loadError ? (
           <div className="mt-8 rounded-lg border border-[#242529] bg-base-card p-6 text-sm text-zinc-400">

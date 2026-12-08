@@ -259,7 +259,7 @@ export async function POST(request: Request) {
     return NextResponse.json(
       {
         message:
-          "If this account still needs confirmation, a new email has been requested. Check your inbox and spam folder. If no email arrives, try signing in or contact support.",
+          "A confirmation email was requested only if this account is still unconfirmed; this does not guarantee delivery. Check your inbox and spam folder. If the account is already confirmed, sign in instead. If no email arrives, the site administrator must check Supabase Auth SMTP settings and email logs.",
       },
       { status: 202 },
     );

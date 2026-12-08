@@ -8,7 +8,7 @@ export default function ShowCard({ show }: { show: Movie }) {
   return (
     <Link href={`/movies/${show.id}`} className="group block overflow-hidden rounded-lg border border-[#242529] bg-base-card transition-colors hover:border-accent/50">
       <article>
-        <div className="relative aspect-16/10 bg-zinc-800">
+        <div className="relative aspect-2/3 bg-zinc-800">
           {show.posterImage && (
             <img
               src={show.posterImage}

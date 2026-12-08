@@ -1,6 +1,8 @@
-import { ChevronDown, Clock, Download, Info, Play, Share, Share2, ThumbsUp } from "lucide-react";
+import { ChevronDown, Clock, Download, Info, Play, Share2, ThumbsUp } from "lucide-react";
 import Link from "next/link";
 import WatchlistButton from "@/app/components/WatchlistButton";
+import MovieTrailerPlayer from "@/app/components/MovieTrailerPlayer";
+import { getShowTrailer } from "@/lib/tvmaze";
 
 const fallbackBaseUrl = "https://api.tvmaze.com";
 
@@ -78,10 +80,14 @@ function stripHtml(value: string | null) {
 
 export default async function ShowDetails({
   params,
+  searchParams,
 }: {
   params: Promise<{ id: string }>;
+  searchParams?: Promise<{ playTrailer?: string | string[] }>;
 }) {
   const { id } = await params;
+  const { playTrailer } = (await searchParams) ?? {};
+  const autoPlayTrailer = playTrailer === "1";
   const [show, episodes] = await Promise.all([getShow(id), getEpisodes(id)]);
 
   if (!show) {
@@ -97,6 +103,7 @@ export default async function ShowDetails({
 
   const heroImage = show.image?.original || show.image?.medium;
   const cast = (show._embedded?.cast ?? []).slice(0, 5);
+  const trailer = await getShowTrailer(show.name, show.premiered?.slice(0, 4));
   const seasonOptions = [...new Set((episodes || []).map((episode) => episode.season).filter(Boolean))].sort((a, b) => Number(a) - Number(b));
   const topEpisodes = episodes.slice(0, 4);
 
@@ -133,9 +140,18 @@ export default async function ShowDetails({
           </div>
 
           <div className="mt-6 flex flex-wrap gap-3">
-            <button className="inline-flex items-center gap-2 rounded-lg bg-[#FF3D00] px-5 py-3 text-sm font-semibold text-white transition cursor-pointer hover:bg-[#ff4e1f]">
-              <Play/> Watch Season 1, Ep 1
-            </button>
+            {trailer ? (
+              <Link
+                href={`/shows/${show.id}?playTrailer=1#trailer`}
+                className="inline-flex items-center gap-2 rounded-lg bg-[#FF3D00] px-5 py-3 text-sm font-semibold text-white transition hover:bg-[#ff4e1f]"
+              >
+                <Play size={18} fill="currentColor" /> Watch trailer
+              </Link>
+            ) : (
+              <span className="inline-flex items-center gap-2 rounded-lg border border-zinc-700 px-5 py-3 text-sm text-zinc-400">
+                Official trailer unavailable
+              </span>
+            )}
             <WatchlistButton
               item={{
                 type: "show",
@@ -155,6 +171,24 @@ export default async function ShowDetails({
           </div>
         </div>
       </section>
+
+      {trailer ? (
+        <section id="trailer" className="mx-auto mt-8 max-w-6xl px-4 sm:px-6">
+          <h2 className="text-xl font-bold text-white">Official trailer</h2>
+          <p className="mt-1 text-sm text-zinc-500">This is a trailer, not a full episode.</p>
+          <div className="mt-4 overflow-hidden rounded-xl border border-[#242529] bg-black">
+            <MovieTrailerPlayer
+              videoKey={trailer.key}
+              title={show.name}
+              autoPlay={autoPlayTrailer}
+            />
+          </div>
+        </section>
+      ) : autoPlayTrailer ? (
+        <p role="status" className="mx-auto mt-8 max-w-6xl px-4 text-sm text-zinc-400 sm:px-6">
+          No official trailer is available for this show.
+        </p>
+      ) : null}
 
       <section className="mt-8 grid gap-8 px-2 xl:grid-cols-[1.7fr_0.9fr] bg-[#0d0e10]">
         <div className="space-y-6">
@@ -201,7 +235,6 @@ export default async function ShowDetails({
                         <h3 className="text-base font-semibold text-white">
                           {index + 1}. {episode.name || "Episode"}
                         </h3>
-                        <span className="text-xs text-zinc-500"><Download /></span>
                       </div>
                       <p className="mt-6 text-sm leading-6 text-zinc-400">
                         {stripHtml(episode.summary)}
