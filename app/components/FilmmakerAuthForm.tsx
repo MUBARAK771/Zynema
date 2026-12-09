@@ -19,7 +19,7 @@ export default function FilmmakerAuthForm({ mode }: { mode: "login" | "signup" }
   const [message, setMessage] = useState<string | null>(null);
   const passwordStrength = [
     password.length >= 8,
-    /[A-Z]/.test(password),
+    /[A-Z]/.test(password),                            
     /[0-9]/.test(password),
     /[^A-Za-z0-9]/.test(password),
   ].filter(Boolean).length;
@@ -81,9 +81,8 @@ export default function FilmmakerAuthForm({ mode }: { mode: "login" | "signup" }
       }
 
       if (isSignup) {
-        setMessage(result.message || "Account created. Check your email to confirm it.");
-        setPassword("");
-        setConfirmPassword("");
+        window.alert("Account created successful");
+        router.replace("/filmmaker/login");
         return;
       }
 
@@ -135,7 +134,7 @@ export default function FilmmakerAuthForm({ mode }: { mode: "login" | "signup" }
               <Clapperboard size={19} />
             </span>
             <span>
-              <span className="block font-bold tracking-tight text-white">Zynema</span>
+              <span className="block font-bold tracking-tight text-white">Zythea</span>
               <span className="block text-xs text-zinc-500">Filmmaker Studio</span>
             </span>
           </div>
@@ -275,7 +274,7 @@ export default function FilmmakerAuthForm({ mode }: { mode: "login" | "signup" }
           </form>
 
           <p className="mt-6 text-center text-sm text-zinc-400">
-            {isSignup ? "Already have an account?" : "New to Zynema?"}{" "}
+            {isSignup ? "Already have an account?" : "New to Zythea?"}{" "}
             <Link
               href={isSignup ? "/filmmaker/login" : "/filmmaker/signup"}
               className="font-semibold text-[#ff7043] underline-offset-4 hover:underline"

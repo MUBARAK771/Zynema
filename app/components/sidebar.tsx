@@ -48,9 +48,9 @@ export default function Sidebar({ loginUrl }: { loginUrl: string }) {
         <div>
           <div className="mb-8 flex items-center gap-2 px-2">
             <div className="flex h-8 w-8 items-center justify-center rounded-md bg-[#FF3D00]/10">
-              <img src="/zynema-logo.png" alt="Zynema logo" className="h-8 w-8 object-contain" />
+              <img src="/zythea-logo.png" alt="Zythea logo" className="h-8 w-8 object-contain" />
             </div>
-            <span className="text-base text-[#FFF] font-semibold tracking-tight">Zynema</span>
+            <span className="text-base text-[#FFF] font-semibold tracking-tight">Zythea</span>
           </div>
 
           <nav className="space-y-1">

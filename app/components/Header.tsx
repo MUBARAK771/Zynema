@@ -28,7 +28,7 @@ export default function Header() {
   const [loading, setLoading] = useState(false);
   const [open, setOpen] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
-  const displayName = user?.name || user?.email?.split("@")[0] || "Zynema user";
+  const displayName = user?.name || user?.email?.split("@")[0] || "Zythea user";
   const nameParts = displayName.trim().split(/\s+/);
   const initials = nameParts.length > 1
     ? `${nameParts[0][0]}${nameParts[nameParts.length - 1][0]}`.toUpperCase()

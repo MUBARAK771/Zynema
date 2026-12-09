@@ -39,7 +39,7 @@ export default function FilmmakerShell({ children }: { children: React.ReactNode
             <Clapperboard size={21} />
           </span>
           <span>
-            <span className="block font-bold text-white">Zynema</span>
+            <span className="block font-bold text-white">Zythea</span>
             <span className="block text-xs text-zinc-500">Filmmaker Studio</span>
           </span>
         </Link>

@@ -14,14 +14,14 @@ export function getLoginUrl(): string {
   return (
     process.env.LOGIN_URL ??
     process.env.NEXT_PUBLIC_LOGIN_URL ??
-    "https://zynema-app.online/login.html"
+    "https://www.zythea.site/login.html"
   );
 }
 
 export function getApprovedLoginOrigins(): string[] {
   const origins = new Set([
-    "https://zynema-app.online",
-    "https://www.zynema-app.online",
+    "https://zythea.site",
+    "https://www.zythea.site",
   ]);
 
   for (const loginUrl of [

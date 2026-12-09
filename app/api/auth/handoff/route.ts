@@ -32,7 +32,7 @@ export async function POST(request: Request) {
   }
 
   if (!actualOrigin || !getApprovedLoginOrigins().includes(actualOrigin)) {
-    return handoffError("This sign-in request did not come from the approved Zynema login site.", 403);
+    return handoffError("This sign-in request did not come from the approved Zythea login site.", 403);
   }
 
   let formData: FormData;

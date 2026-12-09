@@ -16,11 +16,11 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Zynema",
+  title: "Zythea",
   description: "TV and movie discovery for your next binge session",
   icons: {
-    icon: "/zynema-logo.png",
-    apple: "/zynema-logo.png",
+    icon: "/zythea-logo.png",
+    apple: "/zythea-logo.png",
   },
 };
 

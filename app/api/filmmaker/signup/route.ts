@@ -140,7 +140,10 @@ export async function POST(request: Request) {
   }
 
   const baseUrl = url.replace(/\/$/, "");
-  const emailRedirectTo = new URL("/filmmaker/login?confirmed=1", request.url).toString();
+  const emailRedirectTo = new URL(
+    "/filmmaker/login?confirmed=1",
+    process.env.APP_URL ?? request.url,
+  ).toString();
   const signupUrl = new URL(`${baseUrl}/auth/v1/signup`);
   signupUrl.searchParams.set("redirect_to", emailRedirectTo);
 

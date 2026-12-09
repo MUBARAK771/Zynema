@@ -31,7 +31,7 @@ export async function GET() {
           },
           body: JSON.stringify({
             user_id: verified.user.id,
-            display_name: verified.user.name ?? "Zynema Creator",
+            display_name: verified.user.name ?? "Zythea Creator",
             searchable: false,
           }),
           cache: "no-store",

@@ -37,7 +37,7 @@ export default function FilmmakerAccessPage() {
               <Clapperboard size={21} />
             </span>
             <span>
-              <span className="block text-lg font-bold tracking-tight">Zynema</span>
+              <span className="block text-lg font-bold tracking-tight">Zythea</span>
               <span className="block text-xs text-zinc-500">Filmmaker Studio</span>
             </span>
           </div>

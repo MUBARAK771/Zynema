@@ -103,7 +103,7 @@ export default function AuthGate({
           <p className="text-sm font-semibold uppercase tracking-[0.2em] text-[#ff765c]">Authentication required</p>
           <h1 className="mt-3 text-2xl font-bold text-white">We could not verify your account.</h1>
           <p className="mt-3 text-sm text-zinc-400">
-            Please sign in again from the Zynema authentication portal to continue.
+            Please sign in again from the Zythea authentication portal to continue.
           </p>
           <a
             href={loginUrl}

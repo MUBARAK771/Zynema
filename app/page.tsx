@@ -189,7 +189,7 @@ export default async function Home() {
         <section className="mt-10 rounded-xl border border-[#292a2e] bg-[#111214] p-5 sm:p-6">
           <h2 className="text-sm font-bold text-white">More collections are coming</h2>
           <p className="mt-2 text-xs leading-5 text-zinc-500">
-            We’re growing Zynema’s regional movie and series catalog. Listings depend on TMDB coverage.
+            We’re growing Zythea’s regional movie and series catalog. Listings depend on TMDB coverage.
           </p>
         </section>
 

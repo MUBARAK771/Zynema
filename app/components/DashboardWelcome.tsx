@@ -103,7 +103,7 @@ export default function DashboardWelcome() {
           <Sparkles size={21} />
         </div>
         <p className="mt-5 text-xs font-semibold uppercase tracking-[0.18em] text-[#ff765c]">
-          Welcome to Zynema
+          Welcome to Zythea
         </p>
         <h1 id="dashboard-welcome-title" className="mt-2 pr-8 text-2xl font-bold text-white sm:text-3xl">
           Good to have you here, {displayName}.
@@ -126,7 +126,7 @@ export default function DashboardWelcome() {
         </ul>
 
         <p className="mt-5 text-xs leading-5 text-zinc-500">
-          More account features are coming. Your My List is connected to your Zynema account.
+          More account features are coming. Your My List is connected to your Zythea account.
         </p>
         <button
           type="button"

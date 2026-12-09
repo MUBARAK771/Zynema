@@ -299,7 +299,7 @@ export default function MovieSources({
                     className="inline-flex items-center gap-2 rounded-md bg-[#ff3d00] px-3 py-2 text-xs font-semibold text-white hover:bg-[#ff551f] disabled:opacity-50"
                   >
                     <Play size={13} fill="currentColor" />
-                    {playingId === source.id ? "Verifying source…" : "Watch in Zynema"}
+                    {playingId === source.id ? "Verifying source…" : "Watch in Zythea"}
                   </button>
                 ) : (
                   <span className="rounded-md border border-[#34363a] px-3 py-2 text-xs text-zinc-500">
