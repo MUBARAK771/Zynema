@@ -1,10 +1,14 @@
-"use client";
-
 import Link from "next/link";
 import { Star, Calendar, Clock } from "lucide-react";
 import type { Movie } from "@/lib/tmdb";
 
-export default function ShowCard({ show }: { show: Movie }) {
+export default function ShowCard({
+  show,
+  priority = false,
+}: {
+  show: Movie;
+  priority?: boolean;
+}) {
   return (
     <Link href={`/movies/${show.id}`} className="group block overflow-hidden rounded-lg border border-[#242529] bg-base-card transition-colors hover:border-accent/50">
       <article>
@@ -14,6 +18,9 @@ export default function ShowCard({ show }: { show: Movie }) {
               src={show.posterImage}
               alt={`${show.title} poster`}
               className="absolute inset-0 h-full w-full object-cover"
+              loading={priority ? "eager" : "lazy"}
+              fetchPriority={priority ? "high" : "auto"}
+              decoding="async"
             />
           )}
           <div className="absolute inset-0 bg-black/10" />

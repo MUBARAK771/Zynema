@@ -109,8 +109,8 @@ export default async function DiscoverPage({
               </p>
             ) : nollywoodMovies.length > 0 ? (
               <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4 2xl:grid-cols-5">
-                {nollywoodMovies.slice(0, 10).map((movie) => (
-                  <ShowCard key={movie.id} show={movie} />
+                {nollywoodMovies.slice(0, 10).map((movie, index) => (
+                  <ShowCard key={movie.id} show={movie} priority={index === 0} />
                 ))}
               </div>
             ) : (
@@ -133,8 +133,12 @@ export default async function DiscoverPage({
           </div>
         ) : (
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4">
-            {movies.map((movie) => (
-              <ShowCard key={movie.id} show={movie} />
+            {movies.map((movie, index) => (
+              <ShowCard
+                key={movie.id}
+                show={movie}
+                priority={country !== undefined && index === 0}
+              />
             ))}
           </div>
         )}

@@ -186,7 +186,7 @@ function mapMovie(movie: TMDBMovie): Movie {
     rating: movie.vote_average,
     overview: movie.overview,
     posterImage: movie.poster_path
-      ? `https://image.tmdb.org/t/p/w780${movie.poster_path}`
+      ? `https://image.tmdb.org/t/p/w342${movie.poster_path}`
       : undefined,
     backdropImage: movie.backdrop_path
       ? `https://image.tmdb.org/t/p/w1280${movie.backdrop_path}`
