@@ -1,10 +1,19 @@
 import Link from "next/link";
-import { ArrowRight, ArrowUpDown, LayoutGrid, List } from "lucide-react";
-import Filters, { ActiveFilterPills } from "../components/Filter";
+import { ArrowRight } from "lucide-react";
+import Filters, {
+  ActiveFilterPills,
+  SortControl,
+  ViewModeControl,
+} from "../components/Filter";
 import { getMovies, getRegionalMovies, type Movie } from "@/lib/tmdb";
 import ShowCard from "../components/ShowCard";
 import Pagination from "../components/Pagination";
 import { getRequestSession } from "@/lib/auth";
+import {
+  movieGenres,
+  movieSortOptions,
+  parseMovieGenreIds,
+} from "@/lib/movie-genres";
 
 export default async function DiscoverPage({
   searchParams,
@@ -13,28 +22,58 @@ export default async function DiscoverPage({
     page?: string;
     country?: string;
     originalLanguage?: string;
+    genre?: string | string[];
+    minRating?: string;
+    sort?: string;
+    view?: string;
   }>;
 }) {
   const params = (await searchParams) ?? {};
   const requestedPage = Number.parseInt(params.page ?? "1", 10);
   const page = Number.isNaN(requestedPage) ? 1 : Math.min(Math.max(requestedPage, 1), 10);
+  const genreIds = parseMovieGenreIds(params.genre);
+  const parsedMinRating = Number(params.minRating);
+  const minRating =
+    params.minRating &&
+    Number.isFinite(parsedMinRating) &&
+    parsedMinRating >= 0 &&
+    parsedMinRating <= 10
+      ? parsedMinRating
+      : undefined;
+  const sortBy =
+    movieSortOptions.find(({ value }) => value === params.sort)?.value ??
+    movieSortOptions[0].value;
+  const view = params.view === "list" ? "list" : "grid";
   const country = params.country === "NG" || params.country === "IN" ? params.country : undefined;
   const originalLanguage =
     country === "IN" && params.originalLanguage === "hi" ? "hi" : undefined;
   const session = await getRequestSession();
   const language = session?.user.language ?? "en-US";
-  const title =
+  const regionTitle =
     country === "NG" ? "Nollywood movies" :
       country === "IN" && originalLanguage === "hi" ? "Bollywood movies" :
         country === "IN" ? "Indian movies" : "Discover";
+  const selectedGenreNames = movieGenres
+    .filter(({ id }) => genreIds.includes(id))
+    .map(({ name }) => name);
+  const title = selectedGenreNames.length
+    ? `${selectedGenreNames.join(" + ")} ${regionTitle === "Discover" ? "movies" : regionTitle}`
+    : regionTitle;
+  const filters = { genreIds, minRating, sortBy };
   const query = {
     ...(country ? { country } : {}),
     ...(originalLanguage ? { originalLanguage } : {}),
+    ...(genreIds.length ? { genre: genreIds.join(",") } : {}),
+    ...(minRating !== undefined && minRating > 0 ? { minRating: String(minRating) } : {}),
+    ...(sortBy !== movieSortOptions[0].value ? { sort: sortBy } : {}),
+    ...(view === "list" ? { view } : {}),
   };
   const movieRequest = country
-    ? getRegionalMovies(country, page, language, originalLanguage)
-    : getMovies(page, language);
-  const nollywoodRequest = country ? Promise.resolve(undefined) : getRegionalMovies("NG", 1, language);
+    ? getRegionalMovies(country, page, language, originalLanguage, filters)
+    : getMovies(page, language, filters);
+  const nollywoodRequest = country
+    ? Promise.resolve(undefined)
+    : getRegionalMovies("NG", 1, language, undefined, filters);
   const [movieResult, nollywoodResult] = await Promise.allSettled([movieRequest, nollywoodRequest]);
   let movies: Movie[] = [];
   let totalPages = 1;
@@ -55,7 +94,7 @@ export default async function DiscoverPage({
   }
 
   return (
-    <div className="flex min-h-screen">
+    <div className="flex min-h-screen flex-col lg:flex-row">
       <Filters />
 
       <main className="flex-1 min-w-0 px-4 py-5 lg:px-6">
@@ -69,20 +108,8 @@ export default async function DiscoverPage({
           </div>
 
           <div className="flex items-center gap-2">
-            <button className="flex items-center gap-2 bg-base-panel border border-[#242529] rounded-lg px-3 py-2 text-sm text-zinc-300">
-              <ArrowUpDown size={14} />
-              Popularity
-            </button>
-
-            <div className="flex items-center bg-base-panel border border-[#242529] rounded-lg p-1">
-              <button className="p-1.5 rounded-md bg-base-panelBorder">
-                <LayoutGrid size={16} />
-              </button>
-
-              <button className="p-1.5 rounded-md text-muted">
-                <List size={16} />
-              </button>
-            </div>
+            <SortControl />
+            <ViewModeControl />
           </div>
         </div>
 
@@ -90,7 +117,7 @@ export default async function DiscoverPage({
           <ActiveFilterPills />
         </div>
 
-        {!country ? (
+        {!country && !genreIds.length && !minRating ? (
           <section className="mb-9" aria-labelledby="nollywood-movies-title">
             <div className="mb-4 flex items-end justify-between border-b border-[#25262a] pb-3">
               <h2 id="nollywood-movies-title" className="text-lg font-bold sm:text-xl">
@@ -108,9 +135,14 @@ export default async function DiscoverPage({
                 Nollywood movies are temporarily unavailable. Try again shortly.
               </p>
             ) : nollywoodMovies.length > 0 ? (
-              <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4 2xl:grid-cols-5">
+              <div className={view === "list" ? "grid grid-cols-1 gap-3" : "grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4 2xl:grid-cols-5"}>
                 {nollywoodMovies.slice(0, 10).map((movie, index) => (
-                  <ShowCard key={movie.id} show={movie} priority={index === 0} />
+                  <ShowCard
+                    key={movie.id}
+                    show={movie}
+                    priority={index === 0}
+                    layout={view}
+                  />
                 ))}
               </div>
             ) : (
@@ -119,7 +151,7 @@ export default async function DiscoverPage({
           </section>
         ) : null}
 
-        {!country ? (
+        {!country && !genreIds.length && !minRating ? (
           <h2 className="mb-4 text-lg font-bold sm:text-xl">Other popular movies</h2>
         ) : null}
 
@@ -132,12 +164,13 @@ export default async function DiscoverPage({
                 : "TMDB could not load movies right now. Try again shortly."}
           </div>
         ) : (
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4">
+          <div className={view === "list" ? "grid grid-cols-1 gap-3" : "grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4"}>
             {movies.map((movie, index) => (
               <ShowCard
                 key={movie.id}
                 show={movie}
                 priority={country !== undefined && index === 0}
+                layout={view}
               />
             ))}
           </div>

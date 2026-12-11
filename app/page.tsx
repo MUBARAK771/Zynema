@@ -3,8 +3,7 @@ import { ArrowRight, CalendarDays, Clapperboard, Flame, Play, Star } from "lucid
 import { getMovies, getRegionalMovies, type Movie } from "@/lib/tmdb";
 import { getFeaturedShows, type Show } from "@/lib/tvmaze";
 import { getRequestSession } from "@/lib/auth";
-
-const genres = ["Action", "Adventure", "Animation", "Comedy", "Crime", "Drama", "Fantasy", "Horror", "Mystery", "Sci-Fi"];
+import { movieGenres } from "@/lib/movie-genres";
 
 function MoviePoster({ movie, featured = false }: { movie: Movie; featured?: boolean }) {
   return (
@@ -137,9 +136,13 @@ export default async function Home() {
       <div className="mx-auto max-w-375 px-4 py-5 sm:px-6 lg:px-8">
         <nav aria-label="Movie genres" className="flex gap-2 overflow-x-auto border-b border-[#242529] pb-4 scrollbar-none">
           <span className="mr-1 inline-flex shrink-0 items-center gap-2 pr-2 text-xs font-bold uppercase text-zinc-300"><Clapperboard size={14} className="text-[#ff4b2b]" /> Browse</span>
-          {genres.map((genre, index) => (
-            <Link key={genre} href={`/discover?genre=${encodeURIComponent(genre)}`} className={`shrink-0 border px-3 py-1.5 text-[11px] font-medium transition-colors ${index === 0 ? "border-[#f04427] bg-[#f04427] text-white" : "border-[#2c2d31] bg-[#151619] text-zinc-300 hover:border-zinc-500 hover:text-white"}`}>
-              {genre}
+          {movieGenres.slice(0, 10).map(({ id, name }) => (
+            <Link
+              key={id}
+              href={`/discover?genre=${id}`}
+              className="shrink-0 border border-[#2c2d31] bg-[#151619] px-3 py-1.5 text-[11px] font-medium text-zinc-300 transition-colors hover:border-zinc-500 hover:text-white"
+            >
+              {name}
             </Link>
           ))}
         </nav>

@@ -1,3 +1,5 @@
+import type { MovieSort } from "./movie-genres";
+
 export type Movie = {
   id: number;
   title: string;
@@ -199,18 +201,27 @@ async function discoverMovies(options: {
   language: string;
   country?: "NG" | "IN";
   originalLanguage?: string;
+  genreIds?: number[];
+  minRating?: number;
+  sortBy?: MovieSort;
 }): Promise<{ movies: Movie[]; totalPages: number }> {
   const auth = getTMDBAuth();
 
   const url = new URL("https://api.themoviedb.org/3/discover/movie");
   addTMDBAuth(url, auth);
   url.searchParams.set("language", options.language);
-  url.searchParams.set("sort_by", "popularity.desc");
+  url.searchParams.set("sort_by", options.sortBy ?? "popularity.desc");
   url.searchParams.set("include_adult", "false");
   url.searchParams.set("page", String(options.page));
   if (options.country) url.searchParams.set("with_origin_country", options.country);
   if (options.originalLanguage) {
     url.searchParams.set("with_original_language", options.originalLanguage);
+  }
+  if (options.genreIds?.length) {
+    url.searchParams.set("with_genres", options.genreIds.join("|"));
+  }
+  if (options.minRating && options.minRating > 0) {
+    url.searchParams.set("vote_average.gte", String(options.minRating));
   }
 
   const response = await fetchTMDB(url, {
@@ -230,8 +241,14 @@ async function discoverMovies(options: {
   };
 }
 
-export function getMovies(page = 1, language = "en-US") {
-  return discoverMovies({ page, language });
+type MovieDiscoverFilters = {
+  genreIds?: number[];
+  minRating?: number;
+  sortBy?: MovieSort;
+};
+
+export function getMovies(page = 1, language = "en-US", filters?: MovieDiscoverFilters) {
+  return discoverMovies({ page, language, ...filters });
 }
 
 export function getRegionalMovies(
@@ -239,8 +256,9 @@ export function getRegionalMovies(
   page = 1,
   language = "en-US",
   originalLanguage?: string,
+  filters?: MovieDiscoverFilters,
 ) {
-  return discoverMovies({ country, page, language, originalLanguage });
+  return discoverMovies({ country, page, language, originalLanguage, ...filters });
 }
 
 export async function getTMDBLocales(): Promise<TMDBLocale[]> {

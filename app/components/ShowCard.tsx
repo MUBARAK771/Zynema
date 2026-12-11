@@ -5,14 +5,23 @@ import type { Movie } from "@/lib/tmdb";
 export default function ShowCard({
   show,
   priority = false,
+  layout = "grid",
 }: {
   show: Movie;
   priority?: boolean;
+  layout?: "grid" | "list";
 }) {
   return (
-    <Link href={`/movies/${show.id}`} className="group block overflow-hidden rounded-lg border border-[#242529] bg-base-card transition-colors hover:border-accent/50">
-      <article>
-        <div className="relative aspect-2/3 bg-zinc-800">
+    <Link
+      href={`/movies/${show.id}`}
+      className="group block overflow-hidden rounded-lg border border-[#242529] bg-base-card transition-colors hover:border-accent/50"
+    >
+      <article className={layout === "list" ? "flex min-h-36" : ""}>
+        <div
+          className={`relative shrink-0 bg-zinc-800 ${
+            layout === "list" ? "h-36 w-24" : "aspect-2/3"
+          }`}
+        >
           {show.posterImage && (
             <img
               src={show.posterImage}
@@ -29,7 +38,7 @@ export default function ShowCard({
             {show.rating.toFixed(1)}
           </span>
         </div>
-        <div className="min-h-22 p-3.5">
+        <div className={`min-w-0 flex-1 p-3.5 ${layout === "list" ? "self-center" : "min-h-22"}`}>
           <h3 className="truncate text-sm font-semibold text-white">{show.title}</h3>
           <p className="mt-0.5 truncate text-xs text-muted">{show.genre}</p>
           <div className="mt-3 flex items-center justify-between text-xs text-zinc-500">
