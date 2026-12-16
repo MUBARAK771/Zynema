@@ -68,7 +68,7 @@ export async function POST(request: Request) {
   }
   if (!isFilmmaker) {
     return NextResponse.json(
-      { error: "This account is not a filmmaker account. Create one to access the filmmaker dashboard." },
+      { error: "This Zythea account does not have filmmaker access yet. Enable access using this same account." },
       { status: 403 },
     );
   }

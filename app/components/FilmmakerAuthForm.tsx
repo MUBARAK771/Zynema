@@ -11,29 +11,17 @@ export default function FilmmakerAuthForm({ mode }: { mode: "login" | "signup" }
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [confirmPassword, setConfirmPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
-  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [message, setMessage] = useState<string | null>(null);
-  const passwordStrength = [
-    password.length >= 8,
-    /[A-Z]/.test(password),                            
-    /[0-9]/.test(password),
-    /[^A-Za-z0-9]/.test(password),
-  ].filter(Boolean).length;
-  const strengthLabel = ["", "Weak", "Fair", "Good", "Strong"][passwordStrength];
-  const strengthColor = ["bg-zinc-800", "bg-red-500", "bg-amber-500", "bg-lime-500", "bg-emerald-500"][
-    passwordStrength
-  ];
 
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
     if (params.get("confirmed") === "1") {
       setMessage("Email confirmed. Sign in to open your filmmaker dashboard.");
     } else if (params.get("account") === "regular") {
-      setError("This is not a filmmaker account. Create a filmmaker account to continue.");
+      setError("This viewer account does not have filmmaker access yet. Enable access using this same account.");
     }
   }, []);
 
@@ -41,11 +29,6 @@ export default function FilmmakerAuthForm({ mode }: { mode: "login" | "signup" }
     event.preventDefault();
     setError(null);
     setMessage(null);
-
-    if (isSignup && password !== confirmPassword) {
-      setError("Your passwords do not match.");
-      return;
-    }
 
     setBusy(true);
     try {
@@ -70,7 +53,7 @@ export default function FilmmakerAuthForm({ mode }: { mode: "login" | "signup" }
         }
       }
 
-      const action = isSignup ? "Account creation" : "Sign-in";
+      const action = isSignup ? "Filmmaker setup" : "Sign-in";
       if (!response.ok) {
         throw new Error(
           result?.error || `${action} failed (HTTP ${response.status}). Please try again later.`,
@@ -78,12 +61,6 @@ export default function FilmmakerAuthForm({ mode }: { mode: "login" | "signup" }
       }
       if (!result) {
         throw new Error(`${action} returned an invalid response. Please try again later.`);
-      }
-
-      if (isSignup) {
-        window.alert("Account created successful");
-        router.replace("/filmmaker/login");
-        return;
       }
 
       router.replace(result.redirectTo || "/filmmaker/dashboard");
@@ -143,32 +120,32 @@ export default function FilmmakerAuthForm({ mode }: { mode: "login" | "signup" }
             {isSignup ? "Join the community" : "Good to see you again"}
           </p>
           <h1 className="mt-2 text-3xl font-semibold leading-tight tracking-[-0.035em] text-white sm:text-[2.1rem]">
-            {isSignup ? "Create your filmmaker account" : "Welcome back, filmmaker"}
+            {isSignup ? "Connect your Zythea account" : "Welcome back, filmmaker"}
           </h1>
           <p className="mt-2 text-sm leading-6 text-zinc-400">
             {isSignup
-              ? "Start sharing your work with people who love great stories."
+              ? "Use the same account you already use to watch on Zythea. Filmmaker access will be added to that account."
               : "Sign in to pick up where your next story begins."}
           </p>
 
           <form onSubmit={submit} className="mt-7 space-y-4">
             {isSignup ? (
               <label className="block text-xs font-medium text-zinc-300">
-                Full name or filmmaker name
+                Filmmaker name
                 <input
                   type="text"
                   value={name}
                   onChange={(event) => setName(event.target.value)}
                   maxLength={80}
                   autoComplete="name"
-                  placeholder="e.g. Alex Rivera"
+                  placeholder="Your filmmaker name"
                   required
                   className="mt-2 min-h-11 w-full rounded-lg border border-[#333338] bg-[#101012] px-3 py-2.5 text-sm text-white outline-none transition placeholder:text-zinc-600 hover:border-[#48484d] focus:border-[#ff7043] focus:ring-2 focus:ring-orange-500/15"
                 />
               </label>
             ) : null}
             <label className="block text-xs font-medium text-zinc-300">
-              Email address
+              {isSignup ? "Zythea viewer account email" : "Email address"}
               <input
                 type="email"
                 value={email}
@@ -189,8 +166,8 @@ export default function FilmmakerAuthForm({ mode }: { mode: "login" | "signup" }
                   onChange={(event) => setPassword(event.target.value)}
                   minLength={8}
                   maxLength={128}
-                  autoComplete={isSignup ? "new-password" : "current-password"}
-                  placeholder={isSignup ? "Create a password" : "Your password"}
+                  autoComplete="current-password"
+                  placeholder={isSignup ? "Your Zythea password" : "Your password"}
                   required
                   className="min-h-11 w-full rounded-lg border border-[#333338] bg-[#101012] px-3 py-2.5 pr-11 text-sm text-white outline-none transition placeholder:text-zinc-600 hover:border-[#48484d] focus:border-[#ff7043] focus:ring-2 focus:ring-orange-500/15"
                 />
@@ -203,53 +180,7 @@ export default function FilmmakerAuthForm({ mode }: { mode: "login" | "signup" }
                   {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
                 </button>
               </span>
-              {isSignup ? (
-                <span className="mt-2 block">
-                  <span className="flex items-center justify-between text-[11px] text-zinc-500">
-                    <span>Use at least 8 characters</span>
-                    <span className={passwordStrength >= 3 ? "text-emerald-400" : "text-zinc-500"}>
-                      {password ? strengthLabel : ""}
-                    </span>
-                  </span>
-                  <span className="mt-1.5 flex gap-1">
-                    {Array.from({ length: 4 }, (_, index) => (
-                      <span
-                        key={index}
-                        className={`h-1 flex-1 rounded-full ${
-                          index < passwordStrength ? strengthColor : "bg-zinc-800"
-                        }`}
-                      />
-                    ))}
-                  </span>
-                </span>
-              ) : null}
             </label>
-
-            {isSignup ? (
-              <label className="block text-xs font-medium text-zinc-300">
-                Confirm password
-                <span className="relative mt-2 block">
-                  <input
-                    type={showConfirmPassword ? "text" : "password"}
-                    value={confirmPassword}
-                    onChange={(event) => setConfirmPassword(event.target.value)}
-                    maxLength={128}
-                    autoComplete="new-password"
-                    placeholder="Enter your password again"
-                    required
-                    className="min-h-11 w-full rounded-lg border border-[#333338] bg-[#101012] px-3 py-2.5 pr-11 text-sm text-white outline-none transition placeholder:text-zinc-600 hover:border-[#48484d] focus:border-[#ff7043] focus:ring-2 focus:ring-orange-500/15"
-                  />
-                  <button
-                    type="button"
-                    onClick={() => setShowConfirmPassword((shown) => !shown)}
-                    aria-label={showConfirmPassword ? "Hide confirmation password" : "Show confirmation password"}
-                    className="absolute inset-y-0 right-0 inline-flex w-11 items-center justify-center text-zinc-500 transition hover:text-white"
-                  >
-                    {showConfirmPassword ? <EyeOff size={16} /> : <Eye size={16} />}
-                  </button>
-                </span>
-              </label>
-            ) : null}
 
             {error ? (
               <p role="alert" className="rounded-lg border border-red-900/60 bg-red-950/30 p-3 text-sm text-red-200">
@@ -268,18 +199,18 @@ export default function FilmmakerAuthForm({ mode }: { mode: "login" | "signup" }
               className="group flex min-h-12 w-full items-center justify-center gap-2 rounded-lg bg-[#ff5722] px-5 py-3 text-sm font-bold text-black transition hover:bg-[#ff7043] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orange-300 disabled:cursor-wait disabled:opacity-60"
             >
               {busy
-                ? isSignup ? "Creating account…" : "Signing in…"
-                : isSignup ? "Create account" : "Sign in"}
+                ? isSignup ? "Connecting account…" : "Signing in…"
+                : isSignup ? "Enable filmmaker access" : "Sign in"}
             </button>
           </form>
 
           <p className="mt-6 text-center text-sm text-zinc-400">
-            {isSignup ? "Already have an account?" : "New to Zythea?"}{" "}
+            {isSignup ? "Already have a Zythea viewer account?" : "Need filmmaker access?"}{" "}
             <Link
               href={isSignup ? "/filmmaker/login" : "/filmmaker/signup"}
               className="font-semibold text-[#ff7043] underline-offset-4 hover:underline"
             >
-              {isSignup ? "Sign in" : "Create an account"}
+              {isSignup ? "Sign in" : "Enable access"}
             </Link>
           </p>
           <Link href="/" className="mt-5 block text-center text-xs text-zinc-500 transition hover:text-zinc-300">

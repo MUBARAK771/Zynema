@@ -23,15 +23,23 @@ export const movieSortOptions = [
 
 export type MovieSort = (typeof movieSortOptions)[number]["value"];
 
+const movieGenreIdsByName = new Map(
+  movieGenres.map(({ id, name }) => [name.toLowerCase().replace(/[^a-z0-9]/g, ""), id]),
+);
+
 export function parseMovieGenreIds(value: string | string[] | undefined): number[] {
   const values = Array.isArray(value) ? value : value ? [value] : [];
-  const validIds = new Set(movieGenres.map(({ id }) => id));
+  const validIds = new Set<number>(movieGenres.map(({ id }) => id));
   const selectedIds = new Set<number>();
 
   for (const item of values) {
     for (const candidate of item.split(",")) {
-      const id = Number(candidate);
-      if (Number.isSafeInteger(id) && validIds.has(id)) {
+      const normalized = candidate.trim().toLowerCase().replace(/[^a-z0-9]/g, "");
+      const numericId = Number(normalized);
+      const id = Number.isSafeInteger(numericId) && validIds.has(numericId)
+        ? numericId
+        : movieGenreIdsByName.get(normalized);
+      if (id !== undefined) {
         selectedIds.add(id);
       }
     }
