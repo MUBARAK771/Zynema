@@ -16,6 +16,7 @@ grant select on public.filmmaker_profiles to authenticated;
 grant all on public.filmmaker_profiles, public.creator_profiles, public.videos to service_role;
 
 drop policy if exists "Users can upload their own videos" on public.videos;
+drop policy if exists "Filmmakers can upload their own videos" on public.videos;
 create policy "Filmmakers can upload their own videos"
   on public.videos for insert
   to authenticated
@@ -29,6 +30,7 @@ create policy "Filmmakers can upload their own videos"
   );
 
 drop policy if exists "Users can remove their own videos" on public.videos;
+drop policy if exists "Filmmakers can remove their own videos" on public.videos;
 create policy "Filmmakers can remove their own videos"
   on public.videos for delete
   to authenticated
@@ -42,6 +44,7 @@ create policy "Filmmakers can remove their own videos"
   );
 
 drop policy if exists "Users can upload videos to their own folder" on storage.objects;
+drop policy if exists "Filmmakers can upload videos to their own folder" on storage.objects;
 create policy "Filmmakers can upload videos to their own folder"
   on storage.objects for insert
   to authenticated
@@ -56,6 +59,7 @@ create policy "Filmmakers can upload videos to their own folder"
   );
 
 drop policy if exists "Users can delete videos from their own folder" on storage.objects;
+drop policy if exists "Filmmakers can delete videos from their own folder" on storage.objects;
 create policy "Filmmakers can delete videos from their own folder"
   on storage.objects for delete
   to authenticated
