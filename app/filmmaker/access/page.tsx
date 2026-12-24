@@ -50,7 +50,7 @@ export default function FilmmakerAccessPage() {
               Your films deserve a screen.
             </h1>
             <p className="mt-5 max-w-[510px] text-base leading-7 text-zinc-400 sm:text-lg">
-              Use your existing Zythea viewer account to unlock filmmaker tools. Your films, profile, and viewing account stay connected.
+              Apply using your existing Zythea viewer account. Filmmaker access is granted only after review.
             </p>
 
             <ul className="mt-7 space-y-3">
@@ -69,11 +69,11 @@ export default function FilmmakerAccessPage() {
                 href="/filmmaker/signup"
                 className="group flex min-h-[52px] items-center justify-center gap-3 rounded-xl bg-[#ff5722] px-5 py-3 text-center text-sm font-bold text-black transition hover:bg-[#ff7043] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orange-300 sm:text-base"
               >
-                Enable filmmaker access
+                Apply for filmmaker access
                 <ArrowRight size={18} className="transition-transform group-hover:translate-x-1" />
               </Link>
               <p className="mt-4 text-center text-sm text-zinc-400">
-                Already enabled filmmaker access?{" "}
+                Already approved?{" "}
                 <Link
                   href="/filmmaker/login"
                   className="font-semibold text-[#ff7043] underline-offset-4 hover:underline"

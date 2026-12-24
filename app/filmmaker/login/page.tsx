@@ -1,5 +1,10 @@
+import { Suspense } from "react";
 import FilmmakerAuthForm from "@/app/components/FilmmakerAuthForm";
 
 export default function FilmmakerLoginPage() {
-  return <FilmmakerAuthForm mode="login" />;
+  return (
+    <Suspense fallback={null}>
+      <FilmmakerAuthForm mode="login" />
+    </Suspense>
+  );
 }

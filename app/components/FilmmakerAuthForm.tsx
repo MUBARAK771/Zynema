@@ -1,12 +1,13 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState, type FormEvent } from "react";
+import { useState, type FormEvent } from "react";
 import { ArrowLeft, Clapperboard, Eye, EyeOff } from "lucide-react";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 
 export default function FilmmakerAuthForm({ mode }: { mode: "login" | "signup" }) {
   const router = useRouter();
+  const searchParams = useSearchParams();
   const isSignup = mode === "signup";
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
@@ -15,15 +16,14 @@ export default function FilmmakerAuthForm({ mode }: { mode: "login" | "signup" }
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [message, setMessage] = useState<string | null>(null);
-
-  useEffect(() => {
-    const params = new URLSearchParams(window.location.search);
-    if (params.get("confirmed") === "1") {
-      setMessage("Email confirmed. Sign in to open your filmmaker dashboard.");
-    } else if (params.get("account") === "regular") {
-      setError("This viewer account does not have filmmaker access yet. Enable access using this same account.");
-    }
-  }, []);
+  const urlMessage =
+    searchParams.get("confirmed") === "1"
+      ? "Email confirmed. Sign in to open your filmmaker dashboard."
+      : null;
+  const urlError =
+    searchParams.get("account") === "regular"
+      ? "This viewer account does not have filmmaker access yet. Enable access using this same account."
+      : null;
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -61,6 +61,11 @@ export default function FilmmakerAuthForm({ mode }: { mode: "login" | "signup" }
       }
       if (!result) {
         throw new Error(`${action} returned an invalid response. Please try again later.`);
+      }
+
+      if (isSignup) {
+        setMessage(result.message || "Filmmaker application submitted. It is pending review.");
+        return;
       }
 
       router.replace(result.redirectTo || "/filmmaker/dashboard");
@@ -124,7 +129,7 @@ export default function FilmmakerAuthForm({ mode }: { mode: "login" | "signup" }
           </h1>
           <p className="mt-2 text-sm leading-6 text-zinc-400">
             {isSignup
-              ? "Use the same account you already use to watch on Zythea. Filmmaker access will be added to that account."
+              ? "Use the same account you already use to watch on Zythea. Your filmmaker application will be reviewed before access is granted."
               : "Sign in to pick up where your next story begins."}
           </p>
 
@@ -182,14 +187,14 @@ export default function FilmmakerAuthForm({ mode }: { mode: "login" | "signup" }
               </span>
             </label>
 
-            {error ? (
+            {error || urlError ? (
               <p role="alert" className="rounded-lg border border-red-900/60 bg-red-950/30 p-3 text-sm text-red-200">
-                {error}
+                {error || urlError}
               </p>
             ) : null}
-            {message ? (
+            {message || urlMessage ? (
               <p role="status" className="rounded-lg border border-emerald-900/60 bg-emerald-950/30 p-3 text-sm text-emerald-200">
-                {message}
+                {message || urlMessage}
               </p>
             ) : null}
 
@@ -199,8 +204,8 @@ export default function FilmmakerAuthForm({ mode }: { mode: "login" | "signup" }
               className="group flex min-h-12 w-full items-center justify-center gap-2 rounded-lg bg-[#ff5722] px-5 py-3 text-sm font-bold text-black transition hover:bg-[#ff7043] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orange-300 disabled:cursor-wait disabled:opacity-60"
             >
               {busy
-                ? isSignup ? "Connecting account…" : "Signing in…"
-                : isSignup ? "Enable filmmaker access" : "Sign in"}
+                ? isSignup ? "Submitting application…" : "Signing in…"
+                : isSignup ? "Apply for filmmaker access" : "Sign in"}
             </button>
           </form>
 
